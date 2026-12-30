@@ -44,12 +44,16 @@ void SonicPlugin::applyEffect(Buffer *b)
     } while(samplesWritten > 0);
 }
 
-void SonicPlugin::configure(quint32 srate, ChannelMap map)
+#if QMMP_VERSION_INT < 0x20500
+void SonicPlugin::configure(quint32 freq, ChannelMap map)
+#else
+void SonicPlugin::configure(quint32 freq, const ChannelMap &map)
+#endif
 {
-    Effect::configure(srate, map);
+    Effect::configure(freq, map);
 
     deinit();
-    m_stream = sonicCreateStream(srate, map.count());
+    m_stream = sonicCreateStream(freq, map.count());
     sonicSetVolume(m_stream, 1);
     sonicSetQuality(m_stream, 0);
 
